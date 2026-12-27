@@ -1,0 +1,229 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidAvatar(avatarKey) {
+      return avatarKey in ['sigma', 'pi', 'integral', 'delta', 'omega', 'infinity'];
+    }
+
+    function isValidTier(tier) {
+      return tier in ['BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'DIAMOND', 'MASTER', 'CHALLENGER'];
+    }
+
+    function isValidTopic(topic) {
+      return topic in ['ALL', 'HAM_SO', 'LOG_MU', 'TICH_PHAN', 'LUONG_GIAC', 'TO_HOP', 'HINH_KG', 'OXYZ', 'DAY_SO'];
+    }
+
+    function isValidMode(mode) {
+      return mode in ['RANKED', 'SPEED', 'TOPIC'];
+    }
+
+    function isValidPlayerProfile(data, userId) {
+      return data.userId == userId &&
+        data.userId is string &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 50 &&
+        data.gradeLevel is int &&
+        data.gradeLevel in [10, 11, 12] &&
+        data.avatarKey is string &&
+        isValidAvatar(data.avatarKey) &&
+        data.lp is int &&
+        data.lp >= 0 &&
+        data.lp <= 99999 &&
+        data.peakLp is int &&
+        data.peakLp >= 0 &&
+        data.peakLp <= 99999 &&
+        data.peakLp >= data.lp &&
+        data.tier is string &&
+        isValidTier(data.tier) &&
+        data.wins is int &&
+        data.wins >= 0 &&
+        data.losses is int &&
+        data.losses >= 0 &&
+        data.totalAnswered is int &&
+        data.totalAnswered >= 0 &&
+        data.totalCorrect is int &&
+        data.totalCorrect >= 0 &&
+        data.totalCorrect <= data.totalAnswered &&
+        data.currentStreak is int &&
+        data.currentStreak >= 0 &&
+        data.bestStreak is int &&
+        data.bestStreak >= 0 &&
+        data.bestStreak >= data.currentStreak &&
+        data.showOnBoard is bool &&
+        data.lastTopic is string &&
+        isValidTopic(data.lastTopic) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.updatedAt <= request.time;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.userId == userId &&
+        data.userId is string &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 50 &&
+        data.gradeLevel is int &&
+        data.gradeLevel in [10, 11, 12] &&
+        data.avatarKey is string &&
+        isValidAvatar(data.avatarKey) &&
+        data.lp is int &&
+        data.lp >= 0 &&
+        data.lp <= 99999 &&
+        data.tier is string &&
+        isValidTier(data.tier) &&
+        data.wins is int &&
+        data.wins >= 0 &&
+        data.bestStreak is int &&
+        data.bestStreak >= 0 &&
+        data.showOnBoard is bool &&
+        data.updatedAt is timestamp &&
+        data.updatedAt <= request.time;
+    }
+
+    function isValidMatchRecord(data) {
+      return data.mode is string &&
+        isValidMode(data.mode) &&
+        data.topic is string &&
+        isValidTopic(data.topic) &&
+        data.gradeFilter is int &&
+        data.gradeFilter in [0, 10, 11, 12] &&
+        data.totalQuestions is int &&
+        data.totalQuestions >= 1 &&
+        data.totalQuestions <= 20 &&
+        data.correctCount is int &&
+        data.correctCount >= 0 &&
+        data.correctCount <= data.totalQuestions &&
+        data.bestCombo is int &&
+        data.bestCombo >= 0 &&
+        data.bestCombo <= data.totalQuestions &&
+        data.lpDelta is int &&
+        data.lpDelta >= -100 &&
+        data.lpDelta <= 200 &&
+        data.lpAfter is int &&
+        data.lpAfter >= 0 &&
+        data.lpAfter <= 99999 &&
+        data.durationSeconds is int &&
+        data.durationSeconds >= 1 &&
+        data.durationSeconds <= 1800 &&
+        data.victory is bool &&
+        data.createdAt is timestamp &&
+        data.createdAt <= request.time;
+    }
+
+    // 1. Private Player Profiles (strictly owner-only)
+    match /profiles/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'gradeLevel', 'avatarKey', 'lp', 'peakLp',
+          'tier', 'wins', 'losses', 'totalAnswered', 'totalCorrect',
+          'currentStreak', 'bestStreak', 'showOnBoard', 'lastTopic',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'gradeLevel', 'avatarKey', 'lp', 'peakLp',
+          'tier', 'wins', 'losses', 'totalAnswered', 'totalCorrect',
+          'currentStreak', 'bestStreak', 'showOnBoard', 'lastTopic',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt is timestamp &&
+        incoming().createdAt <= request.time &&
+        isValidPlayerProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidPlayerProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'gradeLevel', 'avatarKey', 'lp', 'peakLp',
+          'tier', 'wins', 'losses', 'totalAnswered', 'totalCorrect',
+          'currentStreak', 'bestStreak', 'showOnBoard', 'lastTopic', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    // 2. Public Opt-In Leaderboard Entries (zero PII; list restricted to showOnBoard == true)
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) &&
+        (resource.data.showOnBoard == true || isOwner(userId));
+      allow list: if isSignedIn() && resource.data.showOnBoard == true;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'gradeLevel', 'avatarKey', 'lp',
+          'tier', 'wins', 'bestStreak', 'showOnBoard', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'gradeLevel', 'avatarKey', 'lp',
+          'tier', 'wins', 'bestStreak', 'showOnBoard', 'updatedAt'
+        ]) &&
+        isValidLeaderboardEntry(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidLeaderboardEntry(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'gradeLevel', 'avatarKey', 'lp',
+          'tier', 'wins', 'bestStreak', 'showOnBoard', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    // 3. Private Match History Subcollection (immutable after create)
+    match /users/{userId}/matches/{matchId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(matchId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidId(matchId) &&
+        incoming().keys().hasAll([
+          'mode', 'topic', 'gradeFilter', 'totalQuestions', 'correctCount',
+          'bestCombo', 'lpDelta', 'lpAfter', 'durationSeconds', 'victory', 'createdAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'mode', 'topic', 'gradeFilter', 'totalQuestions', 'correctCount',
+          'bestCombo', 'lpDelta', 'lpAfter', 'durationSeconds', 'victory', 'createdAt'
+        ]) &&
+        isValidMatchRecord(incoming());
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(matchId);
+    }
+  }
+}

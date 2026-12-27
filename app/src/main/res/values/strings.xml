@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">Toán Rank</string>
+    <string name="auth_tagline">Đấu trường Toán THPT vui nhộn &amp; cực cuốn</string>
+    <string name="auth_subtitle">Giải nhanh chuẩn xác, tích chuỗi combo, thoát kiếp \"Bấm Nhầm Rad\" lên \"Trùm Cuối Gauss\"!</string>
+    <string name="auth_sign_in_google">Đăng nhập bằng Google</string>
+    <string name="auth_privacy_note">Tiến độ leo rank, lịch sử trận đấu và bảng xếp hạng được đồng bộ an toàn qua tài khoản Google.</string>
+    <string name="tab_arena">Đấu trường</string>
+    <string name="tab_leaderboard">Xếp hạng</string>
+    <string name="tab_profile">Hồ sơ</string>
+    <string name="cta_play_ranked">VÀO TRẬN LEO RANK</string>
+    <string name="cta_speed_run">Tốc chiến 20s</string>
+    <string name="cta_practice_topic">Luyện chuyên đề</string>
+    <string name="section_topics">Chuyên đề Toán THPT</string>
+    <string name="section_history">Lịch sử đấu gần đây</string>
+    <string name="section_rank_ladder">Lộ trình bậc hạng (hệ tấu hài)</string>
+    <string name="empty_leaderboard_title">Bảng vàng đang trống trải</string>
+    <string name="empty_leaderboard_subtitle">Chơi ngay trận leo rank đầu tiên để chiếm ngôi vương \"Trùm Cuối Gauss\"!</string>
+    <string name="empty_history_title">Chưa có trận đấu nào</string>
+    <string name="empty_history_subtitle">Vào làm vài câu khởi động để hết cảnh \"Bấm Nhầm Rad\" nhé!</string>
+    <string name="lifeline_5050">50/50</string>
+    <string name="lifeline_plus_time">+15 giây</string>
+    <string name="lifeline_skip">Đổi câu</string>
+    <string name="next_question">Câu tiếp theo</string>
+    <string name="finish_match">Xem kết quả</string>
+    <string name="solution_title">Lời giải chi tiết</string>
+    <string name="sign_out">Đăng xuất</string>
+    <string name="save_profile">Lưu thay đổi</string>
+</resources>

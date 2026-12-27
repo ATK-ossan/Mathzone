@@ -1,0 +1,245 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Private player ranking profile and lifetime High School Math arena stats owned by the signed-in user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name shown in the Arena and optionally on the Leaderboard (1-50 chars)."
+        },
+        "gradeLevel": {
+          "type": "integer",
+          "description": "High school grade level (10, 11, or 12)."
+        },
+        "avatarKey": {
+          "type": "string",
+          "description": "Selected math symbol avatar identifier.",
+          "enum": ["sigma", "pi", "integral", "delta", "omega", "infinity"]
+        },
+        "lp": {
+          "type": "integer",
+          "description": "Current League Points (0-99999)."
+        },
+        "peakLp": {
+          "type": "integer",
+          "description": "Highest League Points achieved this season (0-99999)."
+        },
+        "tier": {
+          "type": "string",
+          "description": "Current rank tier derived from LP.",
+          "enum": ["BRONZE", "SILVER", "GOLD", "PLATINUM", "DIAMOND", "MASTER", "CHALLENGER"]
+        },
+        "wins": {
+          "type": "integer",
+          "description": "Total completed victorious matches."
+        },
+        "losses": {
+          "type": "integer",
+          "description": "Total completed defeated matches."
+        },
+        "totalAnswered": {
+          "type": "integer",
+          "description": "Total math questions answered."
+        },
+        "totalCorrect": {
+          "type": "integer",
+          "description": "Total math questions answered correctly."
+        },
+        "currentStreak": {
+          "type": "integer",
+          "description": "Current consecutive win streak."
+        },
+        "bestStreak": {
+          "type": "integer",
+          "description": "Best consecutive win streak."
+        },
+        "showOnBoard": {
+          "type": "boolean",
+          "description": "Whether the player opts to appear on the public ranked leaderboard."
+        },
+        "lastTopic": {
+          "type": "string",
+          "description": "Last played topic ID."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp (clients must write FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp (clients must write FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "gradeLevel",
+        "avatarKey",
+        "lp",
+        "peakLp",
+        "tier",
+        "wins",
+        "losses",
+        "totalAnswered",
+        "totalCorrect",
+        "currentStreak",
+        "bestStreak",
+        "showOnBoard",
+        "lastTopic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public display-only ranking entry without PII for signed-in players when showOnBoard is true.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name (1-50 chars)."
+        },
+        "gradeLevel": {
+          "type": "integer",
+          "description": "High school grade level (10, 11, or 12)."
+        },
+        "avatarKey": {
+          "type": "string",
+          "description": "Math symbol avatar identifier.",
+          "enum": ["sigma", "pi", "integral", "delta", "omega", "infinity"]
+        },
+        "lp": {
+          "type": "integer",
+          "description": "Current League Points (0-99999)."
+        },
+        "tier": {
+          "type": "string",
+          "description": "Rank tier enum.",
+          "enum": ["BRONZE", "SILVER", "GOLD", "PLATINUM", "DIAMOND", "MASTER", "CHALLENGER"]
+        },
+        "wins": {
+          "type": "integer",
+          "description": "Total wins."
+        },
+        "bestStreak": {
+          "type": "integer",
+          "description": "Best consecutive win streak."
+        },
+        "showOnBoard": {
+          "type": "boolean",
+          "description": "Opt-in flag enabling visibility in leaderboard queries."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (clients must write FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "gradeLevel",
+        "avatarKey",
+        "lp",
+        "tier",
+        "wins",
+        "bestStreak",
+        "showOnBoard",
+        "updatedAt"
+      ]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Immutable completed math match record scoped under a user's private subcollection.",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "description": "Game mode played.",
+          "enum": ["RANKED", "SPEED", "TOPIC"]
+        },
+        "topic": {
+          "type": "string",
+          "description": "Topic ID or ALL.",
+          "enum": ["ALL", "HAM_SO", "LOG_MU", "TICH_PHAN", "LUONG_GIAC", "TO_HOP", "HINH_KG", "OXYZ", "DAY_SO"]
+        },
+        "gradeFilter": {
+          "type": "integer",
+          "description": "0 for all grades or 10, 11, 12."
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total questions in the match (1-20)."
+        },
+        "correctCount": {
+          "type": "integer",
+          "description": "Correctly answered questions (0-20)."
+        },
+        "bestCombo": {
+          "type": "integer",
+          "description": "Highest consecutive correct answer combo in the match (0-20)."
+        },
+        "lpDelta": {
+          "type": "integer",
+          "description": "LP gained or lost (-100 to 200)."
+        },
+        "lpAfter": {
+          "type": "integer",
+          "description": "Player LP immediately after the match (0-99999)."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Elapsed match duration in seconds (1-1800)."
+        },
+        "victory": {
+          "type": "boolean",
+          "description": "True if match ended in victory."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (clients must write FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "mode",
+        "topic",
+        "gradeFilter",
+        "totalQuestions",
+        "correctCount",
+        "bestCombo",
+        "lpDelta",
+        "lpAfter",
+        "durationSeconds",
+        "victory",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Private player rank profile and cumulative stats."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public opted-in display-only leaderboard records without PII."
+    },
+    "/users/{userId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "User's private match history log."
+    }
+  }
+}
